@@ -3,6 +3,10 @@ import './App.css'
 
 type Language = 'French' | 'Spanish' | 'Japanese'
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null
+}
+
 const languageOptions: {
   value: Language
   flagClass: string
@@ -17,12 +21,13 @@ function App() {
   const [sourceText, setSourceText] = useState('')
   const [language, setLanguage] = useState<Language>('French')
   const [errorMessage, setErrorMessage] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
   const [translationResult, setTranslationResult] = useState<{
     originalText: string
-    language: Language
+    translatedText: string
   } | null>(null)
 
-  function handleTranslate(event: FormEvent<HTMLFormElement>) {
+  async function handleTranslate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const trimmedText = sourceText.trim()
 
@@ -31,7 +36,54 @@ function App() {
       return
     }
 
-    setTranslationResult({ originalText: trimmedText, language })
+    setErrorMessage('')
+    setIsLoading(true)
+
+    try {
+      const response = await fetch('/api/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sourceText: trimmedText,
+          targetLanguage: language,
+        }),
+      })
+      const payload: unknown = await response.json()
+
+      if (!response.ok) {
+        const message =
+          isRecord(payload) &&
+          typeof payload.message === 'string' &&
+          payload.message.trim()
+            ? payload.message
+            : 'The translation request failed. Please try again.'
+        setErrorMessage(message)
+        return
+      }
+
+      if (
+        !isRecord(payload) ||
+        typeof payload.translatedText !== 'string' ||
+        payload.translatedText.trim() === ''
+      ) {
+        setErrorMessage(
+          'The translation service returned an unexpected response.',
+        )
+        return
+      }
+
+      setTranslationResult({
+        originalText: trimmedText,
+        translatedText: payload.translatedText.trim(),
+      })
+    } catch (error) {
+      console.error('Translation request failed:', error)
+      setErrorMessage(
+        'Could not reach the translation service. Please try again.',
+      )
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   function handleStartOver() {
@@ -72,10 +124,7 @@ function App() {
             <h2>
               Your translation <span aria-hidden="true">👇</span>
             </h2>
-            <p className="result-value translation-placeholder">
-              Your {translationResult.language} translation will appear here
-              once translation is connected.
-            </p>
+            <p className="result-value">{translationResult.translatedText}</p>
           </div>
 
           <button
@@ -90,6 +139,7 @@ function App() {
         <form
           className="translator-card"
           aria-label="Translate text"
+          aria-busy={isLoading}
           onSubmit={handleTranslate}
         >
           <div className="form-section">
@@ -104,6 +154,7 @@ function App() {
               placeholder="How are you?"
               rows={3}
               value={sourceText}
+              disabled={isLoading}
               onChange={(event) => {
                 setSourceText(event.target.value)
                 setErrorMessage('')
@@ -116,7 +167,7 @@ function App() {
             )}
           </div>
 
-          <fieldset className="language-options">
+          <fieldset className="language-options" disabled={isLoading}>
             <legend>
               Select language <span aria-hidden="true">👇</span>
             </legend>
@@ -139,8 +190,12 @@ function App() {
             ))}
           </fieldset>
 
-          <button className="translate-button" type="submit">
-            Translate
+          <button
+            className="translate-button"
+            type="submit"
+            disabled={isLoading}
+          >
+            {isLoading ? 'Translating...' : 'Translate'}
           </button>
         </form>
       )}

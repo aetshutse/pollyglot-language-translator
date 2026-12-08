@@ -231,10 +231,16 @@
   white-space: pre-wrap;
 }
 
-.translation-placeholder {
-  color: #656b76;
-  font-size: 14px;
-  font-weight: 500;
+.translation-input:disabled,
+.language-options:disabled .language-option {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.translate-button:disabled {
+  background: #527b9a;
+  cursor: wait;
+  transform: none;
 }
 
 @media (min-width: 600px) {
