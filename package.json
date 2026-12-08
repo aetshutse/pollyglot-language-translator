@@ -1,0 +1,17 @@
+{
+  "name": "pollyglot-language-translator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently --kill-others --names client,server \"npm --prefix client run dev\" \"node --watch server.js\"",
+    "build": "npm --prefix client run build",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.1.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
