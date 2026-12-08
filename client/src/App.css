@@ -126,6 +126,8 @@
   align-items: center;
   gap: 9px;
   width: fit-content;
+  min-height: 32px;
+  padding-inline: 2px;
   color: #25272c;
   font-size: 16px;
   font-weight: 700;
