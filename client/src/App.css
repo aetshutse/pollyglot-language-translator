@@ -50,20 +50,151 @@
 }
 
 .translator-card {
-  min-height: 340px;
   margin: 24px 16px;
   padding: 22px 18px;
   border: 3px solid #263449;
   border-radius: 12px;
   background: #fff;
+  display: flex;
+  flex-direction: column;
 }
 
-.translator-card h2 {
+.translator-card h2,
+.language-options legend {
   margin: 0;
   color: #075b99;
   font-size: 18px;
   font-weight: 800;
   text-align: center;
+}
+
+.form-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.translation-input {
+  width: 100%;
+  min-height: 88px;
+  padding: 14px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #eef0f4;
+  color: #20232a;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.translation-input::placeholder {
+  color: #424650;
+  opacity: 1;
+}
+
+.translation-input:focus-visible,
+.language-option input:focus-visible,
+.translate-button:focus-visible {
+  outline: 3px solid #40d14b;
+  outline-offset: 3px;
+}
+
+.language-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 22px 0 24px;
+  padding: 0;
+  border: 0;
+}
+
+.language-options legend {
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.language-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  color: #25272c;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.language-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #075b99;
+}
+
+.language-flag {
+  width: 25px;
+  height: 17px;
+  display: inline-block;
+  border: 1px solid #c6c8cc;
+  box-shadow: 0 1px 2px rgb(15 26 48 / 12%);
+}
+
+.flag-fr {
+  background: linear-gradient(
+    to right,
+    #1b3f96 0 33.33%,
+    #fff 33.33% 66.66%,
+    #ed2939 66.66%
+  );
+}
+
+.flag-es {
+  background: linear-gradient(
+    to bottom,
+    #aa151b 0 25%,
+    #f1bf00 25% 75%,
+    #aa151b 75%
+  );
+}
+
+.flag-jp {
+  position: relative;
+  background: #fff;
+}
+
+.flag-jp::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #bc002d;
+  content: '';
+  transform: translate(-50%, -50%);
+}
+
+.translate-button {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 5px;
+  background: #075b99;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.translate-button:hover {
+  background: #064b7e;
+}
+
+.translate-button:active {
+  transform: translateY(1px);
 }
 
 @media (min-width: 600px) {
