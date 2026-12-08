@@ -97,9 +97,12 @@ function App() {
     <main className="app-shell">
       <header className="brand-header">
         <div className="brand-lockup">
-          <span className="brand-mascot" aria-hidden="true">
-            🦜
-          </span>
+          <img
+            className="brand-mascot"
+            src="/parrot-mark.svg"
+            alt=""
+            aria-hidden="true"
+          />
           <div>
             <h1>PollyGlot</h1>
             <p>Perfect Translation Every Time</p>

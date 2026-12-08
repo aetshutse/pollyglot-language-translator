@@ -13,12 +13,9 @@
   padding: 24px;
   color: #fff;
   background-color: #101b32;
-  background-image: radial-gradient(
-    circle at 74% 26%,
-    rgb(41 70 117 / 35%) 0 1px,
-    transparent 1.5px
-  );
-  background-size: 7px 7px;
+  background-image: url('/world-map.svg');
+  background-position: center;
+  background-size: cover;
 }
 
 .brand-lockup {
@@ -28,8 +25,11 @@
 }
 
 .brand-mascot {
-  font-size: 52px;
-  line-height: 1;
+  width: 84px;
+  height: 74px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 20%));
 }
 
 .brand-lockup h1 {
@@ -44,9 +44,10 @@
 .brand-lockup p {
   margin: 7px 0 0;
   color: #fff;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.1px;
+  white-space: nowrap;
 }
 
 .translator-card {
