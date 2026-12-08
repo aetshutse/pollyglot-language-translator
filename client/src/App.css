@@ -74,6 +74,13 @@
   gap: 18px;
 }
 
+.form-error {
+  margin: -10px 0 0;
+  color: #b42318;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .translation-input {
   width: 100%;
   min-height: 88px;
@@ -195,6 +202,37 @@
 
 .translate-button:active {
   transform: translateY(1px);
+}
+
+.result-card {
+  gap: 22px;
+}
+
+.result-section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.result-value {
+  width: 100%;
+  min-height: 88px;
+  margin: 0;
+  padding: 14px 12px;
+  border-radius: 8px;
+  background: #eef0f4;
+  color: #20232a;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.translation-placeholder {
+  color: #656b76;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 @media (min-width: 600px) {
