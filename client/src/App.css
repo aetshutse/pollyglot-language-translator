@@ -21,7 +21,7 @@
 .brand-lockup {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .brand-mascot {
@@ -35,7 +35,7 @@
 .brand-lockup h1 {
   margin: 0;
   color: #39d34a;
-  font-size: 38px;
+  font-size: 36px;
   font-weight: 800;
   letter-spacing: -1.5px;
   line-height: 1;
@@ -44,7 +44,7 @@
 .brand-lockup p {
   margin: 7px 0 0;
   color: #fff;
-  font-size: 10px;
+  font-size: clamp(10px, 2.8vw, 12px);
   font-weight: 600;
   letter-spacing: 0.1px;
   white-space: nowrap;
