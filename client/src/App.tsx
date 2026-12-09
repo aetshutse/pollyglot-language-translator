@@ -109,7 +109,7 @@ function App() {
           />
           <div>
             <h1>PollyGlot</h1>
-            <p>Perfect Translation Every Time</p>
+            <p>AI Translation Assistant</p>
           </div>
         </div>
       </header>
