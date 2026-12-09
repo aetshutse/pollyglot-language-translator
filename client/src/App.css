@@ -143,12 +143,34 @@
 }
 
 .language-flag {
+  position: relative;
   display: inline-block;
   width: 25px;
   height: 17px;
   border: 1px solid #c6c8cc;
   box-shadow: 0 1px 2px rgb(15 26 48 / 12%);
-  object-fit: cover;
+}
+
+.flag-za {
+  background: url('/south-africa-flag.svg') center / cover no-repeat;
+}
+
+.flag-es {
+  background: linear-gradient(
+    to bottom,
+    #aa151b 0 25%,
+    #f1bf00 25% 75%,
+    #aa151b 75%
+  );
+}
+
+.flag-fr {
+  background: linear-gradient(
+    to right,
+    #1b3f96 0 33.33%,
+    #fff 33.33% 66.66%,
+    #ed2939 66.66%
+  );
 }
 
 .translate-button {

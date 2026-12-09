@@ -25,3 +25,5 @@ Successful requests return `{ "translatedText": "..." }`. The server validates
 the input, limits requests to 10 per 15 minutes, and sends the translation
 request to the configured OpenAI-compatible provider. Model, endpoint, and
 credentials are configured with `AI_MODEL`, `AI_URL`, and `AI_KEY`.
+
+Supported target languages are Afrikaans, Spanish, and French.

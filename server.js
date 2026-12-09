@@ -6,12 +6,9 @@ import OpenAI from 'openai'
 const app = express()
 const port = Number(process.env.PORT ?? 3001)
 const targetLanguageInstructions = new Map([
-  ['French', 'French'],
-  ['Spanish', 'Spanish'],
-  ['Japanese', 'Japanese'],
-  ['Setswana', 'standard written Setswana'],
-  ['isiZulu', 'standard written isiZulu'],
   ['Afrikaans', 'standard South African Afrikaans'],
+  ['Spanish', 'Spanish'],
+  ['French', 'French'],
 ])
 const aiKey = process.env.AI_KEY
 const aiUrl = process.env.AI_URL
