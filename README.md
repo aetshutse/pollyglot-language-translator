@@ -1,5 +1,9 @@
 # PollyGlot Language Translator
 
+## Requirements
+
+- Node.js `^20.19.0 || >=22.12.0` (required by Vite 8).
+
 ## Local development
 
 1. Install the root dependencies with `npm install`.
