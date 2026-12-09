@@ -5,7 +5,14 @@ import OpenAI from 'openai'
 
 const app = express()
 const port = Number(process.env.PORT ?? 3001)
-const allowedLanguages = new Set(['French', 'Spanish', 'Japanese'])
+const targetLanguageInstructions = new Map([
+  ['French', 'French'],
+  ['Spanish', 'Spanish'],
+  ['Japanese', 'Japanese'],
+  ['Setswana', 'standard written Setswana'],
+  ['isiZulu', 'standard written isiZulu'],
+  ['Afrikaans', 'standard South African Afrikaans'],
+])
 const aiKey = process.env.AI_KEY
 const aiUrl = process.env.AI_URL
 const aiModel = process.env.AI_MODEL
@@ -45,11 +52,13 @@ const translateLimiter = rateLimit({
 
 app.post('/api/translate', translateLimiter, async (request, response) => {
   const { sourceText, targetLanguage } = request.body ?? {}
+  const targetLanguageInstruction =
+    targetLanguageInstructions.get(targetLanguage)
 
   if (
     typeof sourceText !== 'string' ||
     sourceText.trim().length === 0 ||
-    !allowedLanguages.has(targetLanguage)
+    !targetLanguageInstruction
   ) {
     response.status(400).json({
       message: 'Provide text and a supported target language.',
@@ -71,7 +80,7 @@ app.post('/api/translate', translateLimiter, async (request, response) => {
         { role: 'system', content: translationSystemPrompt },
         {
           role: 'user',
-          content: `Translate into ${targetLanguage}:\n\n${sourceText.trim()}`,
+          content: `Translate into ${targetLanguageInstruction}:\n\n${sourceText.trim()}`,
         },
       ],
       temperature: 0.3,
