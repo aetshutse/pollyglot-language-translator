@@ -143,46 +143,12 @@
 }
 
 .language-flag {
+  display: inline-block;
   width: 25px;
   height: 17px;
-  display: inline-block;
   border: 1px solid #c6c8cc;
   box-shadow: 0 1px 2px rgb(15 26 48 / 12%);
-}
-
-.flag-fr {
-  background: linear-gradient(
-    to right,
-    #1b3f96 0 33.33%,
-    #fff 33.33% 66.66%,
-    #ed2939 66.66%
-  );
-}
-
-.flag-es {
-  background: linear-gradient(
-    to bottom,
-    #aa151b 0 25%,
-    #f1bf00 25% 75%,
-    #aa151b 75%
-  );
-}
-
-.flag-jp {
-  position: relative;
-  background: #fff;
-}
-
-.flag-jp::after {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #bc002d;
-  content: '';
-  transform: translate(-50%, -50%);
+  object-fit: cover;
 }
 
 .translate-button {

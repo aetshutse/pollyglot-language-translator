@@ -1,25 +1,17 @@
 import { useState, type FormEvent } from 'react'
 import './App.css'
 
-type Language = 'French' | 'Spanish' | 'Japanese'
+type Language = 'Setswana' | 'isiZulu' | 'Afrikaans'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
-const languageOptions: {
-  value: Language
-  flagClass: string
-  flagLabel: string
-}[] = [
-  { value: 'French', flagClass: 'flag-fr', flagLabel: 'French flag' },
-  { value: 'Spanish', flagClass: 'flag-es', flagLabel: 'Spanish flag' },
-  { value: 'Japanese', flagClass: 'flag-jp', flagLabel: 'Japanese flag' },
-]
+const languageOptions: Language[] = ['Setswana', 'isiZulu', 'Afrikaans']
 
 function App() {
   const [sourceText, setSourceText] = useState('')
-  const [language, setLanguage] = useState<Language>('French')
+  const [language, setLanguage] = useState<Language>('Setswana')
   const [errorMessage, setErrorMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [translationResult, setTranslationResult] = useState<{
@@ -88,7 +80,7 @@ function App() {
 
   function handleStartOver() {
     setSourceText('')
-    setLanguage('French')
+    setLanguage('Setswana')
     setErrorMessage('')
     setTranslationResult(null)
   }
@@ -175,19 +167,20 @@ function App() {
               Select language <span aria-hidden="true">👇</span>
             </legend>
             {languageOptions.map((option) => (
-              <label className="language-option" key={option.value}>
+              <label className="language-option" key={option}>
                 <input
                   type="radio"
                   name="language"
-                  value={option.value}
-                  checked={language === option.value}
-                  onChange={() => setLanguage(option.value)}
+                  value={option}
+                  checked={language === option}
+                  onChange={() => setLanguage(option)}
                 />
-                <span>{option.value}</span>
-                <span
-                  className={`language-flag ${option.flagClass}`}
-                  role="img"
-                  aria-label={option.flagLabel}
+                <span>{option}</span>
+                <img
+                  className="language-flag"
+                  src="/south-africa-flag.svg"
+                  alt=""
+                  aria-hidden="true"
                 />
               </label>
             ))}
