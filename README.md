@@ -5,6 +5,9 @@ Express, and Node.js. It supports Afrikaans, Spanish, and French through an
 OpenAI-compatible translation API. Translation quality can vary, so verify
 important translations with a fluent speaker.
 
+For the architecture, request flow, dependency setup, tests, and GitHub Actions
+workflow, see the [Project Guide](docs/project-guide.md).
+
 ## Requirements
 
 - Node.js `^20.19.0 || >=22.12.0` (required by Vite 8).
