@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node dev.js",
     "build": "npm --prefix client run build",
+    "lint": "npm --prefix client run lint",
     "start": "node server.js",
     "test": "node --test"
   },
