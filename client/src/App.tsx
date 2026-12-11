@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import './App.css'
 
 type Language = 'Afrikaans' | 'Spanish' | 'French'
@@ -32,9 +32,12 @@ function App() {
   const [errorMessage, setErrorMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [messages, setMessages] = useState<TranslationMessage[]>([])
+  const requestInFlight = useRef(false)
 
   async function handleTranslate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (requestInFlight.current) return
+
     const trimmedText = sourceText.trim()
 
     if (!trimmedText) {
@@ -42,6 +45,7 @@ function App() {
       return
     }
 
+    requestInFlight.current = true
     setErrorMessage('')
     setIsLoading(true)
 
@@ -93,6 +97,7 @@ function App() {
         'Could not reach the translation service. Please try again.',
       )
     } finally {
+      requestInFlight.current = false
       setIsLoading(false)
     }
   }
@@ -147,6 +152,12 @@ function App() {
                 </div>
               </div>
             ))}
+            {isLoading && (
+              <div className="pending-translation" role="status">
+                <h2>Your translation</h2>
+                <p className="result-value">Translating...</p>
+              </div>
+            )}
           </div>
 
           <form
@@ -193,6 +204,7 @@ function App() {
             className="translate-button"
             type="button"
             onClick={handleStartOver}
+            disabled={isLoading}
           >
             Start Over
           </button>
@@ -259,6 +271,12 @@ function App() {
           >
             {isLoading ? 'Translating...' : 'Translate'}
           </button>
+          {isLoading && (
+            <div className="pending-translation" role="status">
+              <h2>Your translation</h2>
+              <p className="result-value">Translating...</p>
+            </div>
+          )}
         </form>
       )}
     </main>

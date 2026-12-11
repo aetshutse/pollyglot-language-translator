@@ -219,6 +219,17 @@
   gap: 22px;
 }
 
+.pending-translation {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pending-translation .result-value {
+  color: #626b77;
+  font-style: italic;
+}
+
 .conversation-composer {
   display: flex;
   flex-direction: column;

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -87,5 +87,83 @@ describe('translator start screen', () => {
         body: expect.stringContaining('"targetLanguage":"Spanish"'),
       }),
     )
+  })
+
+  it('shows a pending reply and ignores overlapping submissions', async () => {
+    const user = userEvent.setup()
+    type TranslationResponse = {
+      ok: boolean
+      json: () => Promise<{ translatedText: string }>
+    }
+    let resolvePendingResponse!: (response: TranslationResponse) => void
+    const pendingResponse = new Promise<TranslationResponse>((resolve) => {
+      resolvePendingResponse = resolve
+    })
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ translatedText: 'Hallo' }),
+      })
+      .mockReturnValueOnce(pendingResponse)
+    vi.stubGlobal('fetch', fetchMock)
+    render(<App />)
+
+    await user.type(screen.getByRole('textbox'), 'Hello')
+    await user.click(screen.getByRole('button', { name: 'Translate' }))
+    expect(await screen.findByText('Hallo')).toBeInTheDocument()
+
+    await user.type(
+      screen.getByRole('textbox', { name: 'Your next message' }),
+      'Are you ready?',
+    )
+    await user.click(screen.getByRole('button', { name: 'Translate' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Translating...')
+    const conversationForm = screen.getByRole('form', {
+      name: 'Continue translation in Afrikaans',
+    })
+    expect(conversationForm).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByRole('button', { name: 'Start Over' })).toBeDisabled()
+
+    fireEvent.submit(conversationForm)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+
+    resolvePendingResponse({
+      ok: true,
+      json: async () => ({ translatedText: 'Is jy gereed?' }),
+    })
+
+    expect(await screen.findByText('Is jy gereed?')).toBeInTheDocument()
+    expect(conversationForm).toHaveAttribute('aria-busy', 'false')
+  })
+
+  it('shows a pending reply for the first translation request', async () => {
+    const user = userEvent.setup()
+    let resolvePendingResponse!: (response: {
+      ok: boolean
+      json: () => Promise<{ translatedText: string }>
+    }) => void
+    const pendingResponse = new Promise<{
+      ok: boolean
+      json: () => Promise<{ translatedText: string }>
+    }>((resolve) => {
+      resolvePendingResponse = resolve
+    })
+    vi.stubGlobal('fetch', vi.fn().mockReturnValueOnce(pendingResponse))
+    render(<App />)
+
+    await user.type(screen.getByRole('textbox'), 'Hello')
+    await user.click(screen.getByRole('button', { name: 'Translate' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Translating...')
+    expect(screen.getByRole('button', { name: 'Translating...' })).toBeDisabled()
+
+    resolvePendingResponse({
+      ok: true,
+      json: async () => ({ translatedText: 'Hallo' }),
+    })
+
+    expect(await screen.findByText('Hallo')).toBeInTheDocument()
   })
 })
