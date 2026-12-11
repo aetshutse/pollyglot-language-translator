@@ -5,7 +5,9 @@ type Language = 'Afrikaans' | 'Spanish' | 'French'
 
 type TranslationMessage = {
   originalText: string
-  translatedText: string
+  status: 'pending' | 'failed' | 'complete'
+  translatedText?: string
+  errorMessage?: string
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -34,27 +36,27 @@ function App() {
   const [messages, setMessages] = useState<TranslationMessage[]>([])
   const requestInFlight = useRef(false)
 
-  async function handleTranslate(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function updateMessage(index: number, updatedMessage: TranslationMessage) {
+    setMessages((currentMessages) =>
+      currentMessages.map((message, messageIndex) =>
+        messageIndex === index ? updatedMessage : message,
+      ),
+    )
+  }
+
+  async function translateMessage(messageIndex: number, originalText: string) {
     if (requestInFlight.current) return
-
-    const trimmedText = sourceText.trim()
-
-    if (!trimmedText) {
-      setErrorMessage('Please enter text to translate.')
-      return
-    }
-
     requestInFlight.current = true
     setErrorMessage('')
     setIsLoading(true)
+    updateMessage(messageIndex, { originalText, status: 'pending' })
 
     try {
       const response = await fetch('/api/translate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          sourceText: trimmedText,
+          sourceText: originalText,
           targetLanguage: language,
         }),
       })
@@ -67,7 +69,11 @@ function App() {
           payload.message.trim()
             ? payload.message
             : 'The translation request failed. Please try again.'
-        setErrorMessage(message)
+        updateMessage(messageIndex, {
+          originalText,
+          status: 'failed',
+          errorMessage: message,
+        })
         return
       }
 
@@ -76,30 +82,59 @@ function App() {
         typeof payload.translatedText !== 'string' ||
         payload.translatedText.trim() === ''
       ) {
-        setErrorMessage(
-          'The translation service returned an unexpected response.',
-        )
+        updateMessage(messageIndex, {
+          originalText,
+          status: 'failed',
+          errorMessage:
+            'The translation service returned an unexpected response.',
+        })
         return
       }
 
-      const translatedText = payload.translatedText.trim()
-      setMessages((currentMessages) => [
-        ...currentMessages,
-        {
-          originalText: trimmedText,
-          translatedText,
-        },
-      ])
-      setSourceText('')
+      updateMessage(messageIndex, {
+        originalText,
+        status: 'complete',
+        translatedText: payload.translatedText.trim(),
+      })
     } catch (error) {
       console.error('Translation request failed:', error)
-      setErrorMessage(
-        'Could not reach the translation service. Please try again.',
-      )
+      updateMessage(messageIndex, {
+        originalText,
+        status: 'failed',
+        errorMessage: 'Could not reach the translation service. Please try again.',
+      })
     } finally {
       requestInFlight.current = false
       setIsLoading(false)
     }
+  }
+
+  async function handleTranslate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (requestInFlight.current) return
+
+    const trimmedText = sourceText.trim()
+
+    if (!trimmedText) {
+      setErrorMessage('Please enter text to translate.')
+      return
+    }
+
+    setErrorMessage('')
+    setSourceText('')
+    const messageIndex = messages.length
+    setMessages((currentMessages) => [
+      ...currentMessages,
+      { originalText: trimmedText, status: 'pending' },
+    ])
+    await translateMessage(messageIndex, trimmedText)
+  }
+
+  async function handleRetryTranslation(
+    messageIndex: number,
+    originalText: string,
+  ) {
+    await translateMessage(messageIndex, originalText)
   }
 
   function handleStartOver() {
@@ -144,20 +179,40 @@ function App() {
                   <p className="result-value">{message.originalText}</p>
                 </div>
 
-                <div className="result-section">
-                  <h2>
-                    Your translation <span aria-hidden="true">👇</span>
-                  </h2>
-                  <p className="result-value">{message.translatedText}</p>
-                </div>
+                {message.status === 'complete' && (
+                  <div className="result-section">
+                    <h2>
+                      Your translation <span aria-hidden="true">👇</span>
+                    </h2>
+                    <p className="result-value">{message.translatedText}</p>
+                  </div>
+                )}
+                {message.status === 'pending' && (
+                  <div className="pending-translation" role="status">
+                    <h2>Your translation</h2>
+                    <p className="result-value">Translating...</p>
+                  </div>
+                )}
+                {message.status === 'failed' && (
+                  <div className="failed-translation">
+                    <h2>Your translation</h2>
+                    <p className="form-error" role="alert">
+                      {message.errorMessage}
+                    </p>
+                    <button
+                      className="translate-button"
+                      type="button"
+                      disabled={isLoading}
+                      onClick={() =>
+                        void handleRetryTranslation(index, message.originalText)
+                      }
+                    >
+                      Retry translation
+                    </button>
+                  </div>
+                )}
               </div>
             ))}
-            {isLoading && (
-              <div className="pending-translation" role="status">
-                <h2>Your translation</h2>
-                <p className="result-value">Translating...</p>
-              </div>
-            )}
           </div>
 
           <form
@@ -271,12 +326,6 @@ function App() {
           >
             {isLoading ? 'Translating...' : 'Translate'}
           </button>
-          {isLoading && (
-            <div className="pending-translation" role="status">
-              <h2>Your translation</h2>
-              <p className="result-value">Translating...</p>
-            </div>
-          )}
         </form>
       )}
     </main>

@@ -166,4 +166,52 @@ describe('translator start screen', () => {
 
     expect(await screen.findByText('Hallo')).toBeInTheDocument()
   })
+
+  it('keeps a failed message visible and retries it without duplicating it', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        json: async () => ({
+          message: 'The translation service could not complete the request.',
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ translatedText: 'Hola' }),
+      })
+    vi.stubGlobal('fetch', fetchMock)
+    render(<App />)
+
+    await user.click(screen.getByRole('radio', { name: /Spanish/ }))
+    await user.type(screen.getByRole('textbox'), 'Hello')
+    await user.click(screen.getByRole('button', { name: 'Translate' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The translation service could not complete the request.',
+    )
+    expect(screen.getByText('Hello')).toBeInTheDocument()
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Retry translation' }))
+
+    expect(await screen.findByText('Hola')).toBeInTheDocument()
+    expect(screen.getAllByText('Hello')).toHaveLength(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      '/api/translate',
+      expect.objectContaining({
+        body: expect.stringContaining('"targetLanguage":"Spanish"'),
+      }),
+    )
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      '/api/translate',
+      expect.objectContaining({
+        body: expect.stringContaining('"targetLanguage":"Spanish"'),
+      }),
+    )
+  })
 })
