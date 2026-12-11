@@ -7,12 +7,14 @@ design in an interview.
 ## 1. Project at a glance
 
 PollyGlot is an AI-powered translator for Afrikaans, Spanish, and French. The
-browser collects text and a target language. A Node.js API validates the
-request, calls an OpenAI-compatible language-model service, and returns the
-translated text.
+browser collects a target language and a sequence of messages. A Node.js API
+validates each request, calls an OpenAI-compatible language-model service, and
+returns the translated text.
 
-The app has no database, user accounts, or translation history. The provider
-key stays on the server and is not sent to the browser.
+The current conversation exists only in React memory for the active page. It
+is cleared when the user starts a new conversation or reloads the page; there
+are no accounts, database, or persisted conversation history. The provider key
+stays on the server and is not sent to the browser.
 
 ## 2. System architecture
 
@@ -23,21 +25,21 @@ production web host or deployment.
 ```mermaid
 flowchart LR
     user(["👤 User"])
-    client["React + TypeScript<br/>Vite :5173"]
+    client["React + TypeScript<br/>Vite :5173<br/>in-memory conversation"]
     proxy["Vite development proxy<br/>/api → :3001"]
     api["Express API<br/>Node.js :3001"]
     guard["Input validation<br/>10 KB body limit<br/>10 requests / 15 min"]
     provider["Groq API<br/>OpenAI-compatible endpoint"]
     env["Root .env<br/>AI_KEY · AI_URL · AI_MODEL"]
 
-    user -->|"Enter text and choose target"| client
-    client -->|"POST /api/translate"| proxy
+    user -->|"Choose target and send messages"| client
+    client -->|"POST /api/translate per message"| proxy
     proxy -->|"Forward request"| api
     api --> guard
     guard -->|"Translation prompt"| provider
     provider -->|"Completion text"| api
     api -->|"{ translatedText }"| client
-    client -->|"Display result"| user
+    client -->|"Display conversation and composer"| user
     env -.->|"Loaded by server at startup"| api
 
     classDef actor fill:#e7f5ec,stroke:#25834a,color:#153d25,stroke-width:2px
@@ -60,7 +62,7 @@ side, server side, external AI provider, and private configuration.
 
 | Area | Technology | Responsibility |
 | --- | --- | --- |
-| User interface | React and TypeScript | Form state, language selection, loading, errors, and result display |
+| User interface | React and TypeScript | Conversation state, language selection, loading, retry, and message display |
 | Styling | CSS | Responsive layout, visual design, and language flags |
 | Frontend tooling | Vite | Local development server, `/api` proxy, and production client build |
 | API | Node.js and Express | Input validation, request limits, provider calls, and JSON responses |
@@ -68,15 +70,18 @@ side, server side, external AI provider, and private configuration.
 | API protection | `express-rate-limit` | Limits requests per client IP |
 | Configuration | `dotenv` | Loads server-only settings from the root `.env` file |
 | API tests | Node built-in test runner | Exercises the API against a local mock provider |
-| Continuous integration | GitHub Actions | Installs dependencies and runs automated checks on pushes and pull requests |
+| Client tests | Vitest and React Testing Library | Exercises conversation behavior with mocked API requests |
+| Continuous integration | GitHub Actions | Installs dependencies and runs tests, lint, and build checks on pushes and pull requests |
 
 ## 4. What happens when someone translates text
 
-1. The user enters text and selects Afrikaans, Spanish, or French.
-2. `App.tsx` stores the form state. Empty text is rejected in the browser before
-   a request is sent.
-3. On submission, the client sends a JSON `POST` request to
-   `/api/translate`. It sends the target-language name, not the provider key.
+1. The user selects Afrikaans, Spanish, or French and enters the first message.
+   The selected target language stays fixed for that conversation.
+2. `App.tsx` stores the conversation in memory. Blank messages are rejected in
+   the browser before a request is sent.
+3. On submission, the client appends a pending turn and sends a JSON `POST`
+   request to `/api/translate`. It sends the target-language name, not the
+   provider key.
 4. During local development, Vite forwards `/api` requests to the Express API
    on port `3001`. The browser still makes a same-origin request to Vite.
 5. Express parses JSON with a `10 KB` body limit. The translation route applies
@@ -87,8 +92,17 @@ side, server side, external AI provider, and private configuration.
 7. The OpenAI SDK calls the configured provider using `AI_URL`, `AI_MODEL`, and
    the server-only `AI_KEY`.
 8. The API returns `{ "translatedText": "..." }`. React displays the result as
-   text, rather than inserting model output as HTML.
-9. The user can choose **Start Over** to clear the input and begin again.
+   text, rather than inserting model output as HTML, and leaves the composer
+   ready for another message in the same language.
+9. If a request fails, the original message stays in the conversation with an
+   error and a retry action. Retrying updates that turn instead of duplicating
+   it.
+10. **New conversation** asks for confirmation before clearing the current
+    thread and returning to language selection. Reloading the page also clears
+    the in-memory conversation.
+
+Press Enter to send a message; Shift+Enter inserts a newline. Pending replies
+and completed translations are announced to assistive technology.
 
 The prompt asks the model to translate the supplied content, preserve meaning,
 tone, and formatting, and return only the translation. Translation quality
@@ -136,18 +150,22 @@ general error message rather than the provider's raw response.
 The frontend lives in `client/`.
 
 - `src/main.tsx` mounts the React application.
-- `src/App.tsx` defines the language choices, form state, API request, result,
-  loading state, validation message, and reset behavior.
-- `src/App.css` styles the translator and its controls.
+- `src/App.tsx` defines the language choices, in-memory conversation, API
+  requests, retry behavior, loading state, validation, and new-conversation
+  confirmation.
+- `src/App.css` styles the translator, conversation bubbles, scrolling
+  transcript, and controls.
 - `src/index.css` defines global styles and box sizing.
 - `public/` contains the favicon, parrot illustration, dotted map, and
   South African flag artwork.
 
 The language choices are native radio inputs inside a `fieldset`, so keyboard
-and screen-reader users can select a target language. The textarea and form
-errors have accessible labels, and the result area is announced when it
-appears. React renders the translation as text, which avoids treating model
-output as executable HTML.
+and screen-reader users can select a target language before starting. The
+composer and send button have accessible names. Enter sends and Shift+Enter
+inserts a newline. Pending replies use a status announcement, completed
+translations are announced politely, and failures use an alert. React renders
+translation text rather than HTML, so model output is not treated as executable
+markup.
 
 ## 7. Backend design
 
@@ -227,12 +245,15 @@ not erase the key from Git history.
 | `npm run build` | Runs the client TypeScript project build, then creates the Vite production bundle in `client/dist/` |
 | `npm run lint` | Runs ESLint on the client |
 | `npm test` | Runs the API integration tests with a local mock provider |
+| `npm --prefix client test` | Runs client conversation tests with mocked API requests |
 | `npm start` | Starts only the Express API; it does not serve the built frontend |
 
 The `client/dist/` build output is generated and ignored by Git. There is no
 deployment or production static-file server configured in this project yet.
 
-## 11. API tests
+## 11. Automated tests
+
+### API tests
 
 The test suite uses Node's built-in `node:test` runner, so it does not add a
 test-framework dependency. It starts the API as a child process with test-only
@@ -250,6 +271,15 @@ The tests do not contact Groq, use a real API key, or prove that a translation
 is linguistically correct. They verify application behavior and the API
 contract.
 
+### Client tests
+
+The client test suite uses Vitest, jsdom, and React Testing Library. It mocks
+`fetch`, so the tests do not call the local API, contact Groq, or require a
+provider key. The tests cover the initial screen, multiple messages using the
+conversation's selected language, pending state and duplicate-submit
+protection, retrying failed requests without duplicating a turn, starting a new
+conversation, and Enter/Shift+Enter behavior.
+
 ## 12. What the green GitHub check means
 
 The workflow is defined in `.github/workflows/ci.yml`. It runs when code is
@@ -261,7 +291,8 @@ flowchart LR
     runner --> install["Install root and client dependencies"]
     install --> syntax["Check server syntax"]
     syntax --> tests["Run API tests"]
-    tests --> lint["Lint client"]
+    tests --> ui["Run client tests"]
+    ui --> lint["Lint client"]
     lint --> build["Build client"]
     build --> status{"All checks pass?"}
     status -->|"Yes"| green["✓ Green check on the commit"]
@@ -275,16 +306,16 @@ flowchart LR
 
     class change change
     class runner runner
-    class install,syntax,tests,lint,build checks
+    class install,syntax,tests,ui,lint,build checks
     class green success
     class red failure
 ```
 
 The green check means GitHub's separate runner completed the configured
-install, syntax, test, lint, and build steps successfully for that commit. It
-does **not** mean the app was deployed, that a real AI request was made, or
-that a human verified the translation. The workflow needs no provider secret
-because the API tests use a mock provider.
+install, syntax, API test, client test, lint, and build steps successfully for
+that commit. It does **not** mean the app was deployed, that a real AI request
+was made, or that a human verified the translation. The workflow needs no
+provider secret because both test suites use mocked providers or requests.
 
 To investigate a failed check, open the commit on GitHub, select the failed
 check, and expand the first failing step in the workflow logs. A red check
@@ -296,8 +327,9 @@ usually identifies a reproducible install, syntax, test, lint, or build error.
   phrasing, and context. Verify important text with a fluent speaker.
 - The app currently provides translated text only; it does not teach grammar,
   provide pronunciation, or explain corrections.
-- There are no accounts, saved translations, conversation history, or
-  database.
+- There are no accounts, database, or persisted conversations. The current
+  conversation is held in browser memory and is lost on reload or when a new
+  conversation is started.
 - The in-memory rate limiter is not shared across multiple server instances.
 - `npm start` starts the API only. Production hosting and serving the frontend
   have not been set up.
@@ -309,12 +341,13 @@ usually identifies a reproducible install, syntax, test, lint, or build error.
 ### A concise project pitch
 
 > PollyGlot is a small full-stack AI translator. The React and TypeScript
-> frontend collects the source text and target language, then calls an Express
-> API. The API validates and rate-limits the request, keeps the provider key
-> server-side, and sends a translation prompt through the OpenAI SDK to an
-> OpenAI-compatible model provider. It returns translated text to the UI.
-> I added mock-provider API tests and a GitHub Actions workflow for clean
-> installs, tests, lint, and build checks.
+> frontend keeps a current conversation in memory and sends each message with
+> its selected target language to an Express API. The API validates and
+> rate-limits each request, keeps the provider key server-side, and sends a
+> translation prompt through the OpenAI SDK to an OpenAI-compatible model
+> provider. I added mock-provider API tests, mocked client conversation tests,
+> and a GitHub Actions workflow for clean installs, tests, lint, and build
+> checks.
 
 ### Design choices you can explain
 
@@ -330,8 +363,11 @@ usually identifies a reproducible install, syntax, test, lint, or build error.
   rate limiter also constrain accidental or abusive requests.
 - **Why mock the provider in tests?** The API contract can be tested without
   network dependence, provider cost, or a real secret.
-- **What does CI prove?** It shows the code installs, passes the configured
-  API tests and lint, and builds. It does not prove model translation quality.
+- **Why mock client requests?** Conversation behavior can be tested without
+  relying on the API server or making live, potentially billable translations.
+- **What does CI prove?** It shows the code installs, passes the configured API
+  and client tests, lint, and build. It does not prove model translation
+  quality.
 
 ## 15. Repository map
 
