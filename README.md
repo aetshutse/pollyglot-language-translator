@@ -36,6 +36,17 @@ Run these commands from the repository root:
 - `npm --prefix client test` runs the client UI tests with mocked API requests;
   it does not make live translation requests or require an API key.
 
+## Limitations and future improvements
+
+- Conversations live only in browser memory and are lost when the page reloads.
+- Each message is translated independently; earlier turns are not sent as
+  context, so this is a translation thread rather than context-aware chat.
+- Conversation state and UI behavior currently live together in `App.tsx`;
+  splitting them into smaller components and hooks would help as the app grows.
+- The API allows 10 requests per 15 minutes using an in-memory rate limiter.
+  A production multi-instance deployment would need shared rate-limit storage
+  and limits suited to its users.
+
 ## Translation API
 
 `POST /api/translate` accepts:
