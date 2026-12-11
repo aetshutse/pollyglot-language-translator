@@ -86,6 +86,7 @@ function App() {
           translatedText,
         },
       ])
+      setSourceText('')
     } catch (error) {
       console.error('Translation request failed:', error)
       setErrorMessage(
@@ -122,23 +123,71 @@ function App() {
 
       {messages.length > 0 ? (
         <section
-          className="translator-card result-card"
-          aria-label="Translation result"
+          className="translator-card result-card conversation-card"
+          aria-label="Translation conversation"
           aria-live="polite"
         >
-          <div className="result-section">
-            <h2>
-              Original text <span aria-hidden="true">👇</span>
-            </h2>
-            <p className="result-value">{messages[0].originalText}</p>
+          <p className="conversation-language">Translating to {language}</p>
+
+          <div className="conversation-messages">
+            {messages.map((message, index) => (
+              <div className="conversation-turn" key={index}>
+                <div className="result-section">
+                  <h2>
+                    Original text <span aria-hidden="true">👇</span>
+                  </h2>
+                  <p className="result-value">{message.originalText}</p>
+                </div>
+
+                <div className="result-section">
+                  <h2>
+                    Your translation <span aria-hidden="true">👇</span>
+                  </h2>
+                  <p className="result-value">{message.translatedText}</p>
+                </div>
+              </div>
+            ))}
           </div>
 
-          <div className="result-section">
-            <h2>
-              Your translation <span aria-hidden="true">👇</span>
-            </h2>
-            <p className="result-value">{messages[0].translatedText}</p>
-          </div>
+          <form
+            className="conversation-composer"
+            aria-label={`Continue translation in ${language}`}
+            aria-busy={isLoading}
+            onSubmit={handleTranslate}
+          >
+            <div className="form-section">
+              <h2 id="conversation-composer-title">Your next message</h2>
+              <textarea
+                className="translation-input"
+                aria-labelledby="conversation-composer-title"
+                aria-describedby={
+                  errorMessage ? 'translation-error' : undefined
+                }
+                aria-invalid={Boolean(errorMessage)}
+                placeholder="Type another message..."
+                rows={3}
+                value={sourceText}
+                disabled={isLoading}
+                onChange={(event) => {
+                  setSourceText(event.target.value)
+                  setErrorMessage('')
+                }}
+              />
+              {errorMessage && (
+                <p className="form-error" id="translation-error" role="alert">
+                  {errorMessage}
+                </p>
+              )}
+            </div>
+
+            <button
+              className="translate-button"
+              type="submit"
+              disabled={isLoading}
+            >
+              {isLoading ? 'Translating...' : 'Translate'}
+            </button>
+          </form>
 
           <button
             className="translate-button"
