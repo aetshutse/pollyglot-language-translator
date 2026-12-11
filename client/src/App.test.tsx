@@ -222,6 +222,37 @@ describe('translator start screen', () => {
     )
   })
 
+  it('lets the user retry after a network failure', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ translatedText: 'Salut' }),
+      })
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {})
+    vi.stubGlobal('fetch', fetchMock)
+    render(<App />)
+
+    await user.type(screen.getByRole('textbox'), 'Hello')
+    await user.click(screen.getByRole('button', { name: /^Translate to / }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not reach the translation service. Please try again.',
+    )
+    expect(screen.getByText('Hello')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Retry translation' }))
+
+    expect(await screen.findByText('Salut')).toBeInTheDocument()
+    expect(screen.getAllByText('Hello')).toHaveLength(1)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(consoleError).toHaveBeenCalledOnce()
+  })
+
   it('confirms before clearing a conversation and resets its language', async () => {
     const user = userEvent.setup()
     const confirmMock = vi
