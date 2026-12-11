@@ -330,7 +330,13 @@ usually identifies a reproducible install, syntax, test, lint, or build error.
 - There are no accounts, database, or persisted conversations. The current
   conversation is held in browser memory and is lost on reload or when a new
   conversation is started.
-- The in-memory rate limiter is not shared across multiple server instances.
+- Each message is translated independently; previous turns are not sent to the
+  model as context. The app is a translation thread, not context-aware chat.
+- `App.tsx` currently owns most conversation state and UI behavior. Splitting
+  it into smaller components and hooks would help if the app gains more
+  features.
+- The API allows 10 requests per 15 minutes. Its in-memory rate limiter is not
+  shared across multiple server instances.
 - `npm start` starts the API only. Production hosting and serving the frontend
   have not been set up.
 - The repository has no license file. No MIT license is included; public

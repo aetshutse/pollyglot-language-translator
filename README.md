@@ -5,6 +5,14 @@ Express, and Node.js. It supports Afrikaans, Spanish, and French through an
 OpenAI-compatible translation API. Translation quality can vary, so verify
 important translations with a fluent speaker.
 
+<p align="center">
+  <img
+    src="client/src/assets/pollyglot-demo.gif"
+    alt="PollyGlot translation app demo"
+    width="360"
+  />
+</p>
+
 For the architecture, request flow, dependency setup, tests, and GitHub Actions
 workflow, see the [Project Guide](docs/project-guide.md).
 
@@ -33,6 +41,17 @@ Run these commands from the repository root:
   live translation requests or require an API key.
 - `npm --prefix client test` runs the client UI tests with mocked API requests;
   it does not make live translation requests or require an API key.
+
+## Limitations and future improvements
+
+- Conversations live only in browser memory and are lost when the page reloads.
+- Each message is translated independently; earlier turns are not sent as
+  context, so this is a translation thread rather than context-aware chat.
+- Conversation state and UI behavior currently live together in `App.tsx`;
+  splitting them into smaller components and hooks would help as the app grows.
+- The API allows 10 requests per 15 minutes using an in-memory rate limiter.
+  A production multi-instance deployment would need shared rate-limit storage
+  and limits suited to its users.
 
 ## Translation API
 
