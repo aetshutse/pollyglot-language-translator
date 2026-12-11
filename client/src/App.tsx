@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react'
 import './App.css'
 
 type Language = 'Afrikaans' | 'Spanish' | 'French'
@@ -41,6 +47,25 @@ function App() {
     const conversation = conversationScrollRef.current
     if (conversation) conversation.scrollTop = conversation.scrollHeight
   }, [messages])
+
+  const latestMessage = messages[messages.length - 1]
+  const translationAnnouncement =
+    latestMessage?.status === 'complete' && latestMessage.translatedText
+      ? `Translation ready: ${latestMessage.translatedText}`
+      : ''
+
+  function handleComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (
+      event.key !== 'Enter' ||
+      event.shiftKey ||
+      event.nativeEvent.isComposing
+    ) {
+      return
+    }
+
+    event.preventDefault()
+    event.currentTarget.form?.requestSubmit()
+  }
 
   function updateMessage(index: number, updatedMessage: TranslationMessage) {
     setMessages((currentMessages) =>
@@ -180,9 +205,15 @@ function App() {
         <section
           className="translator-card result-card conversation-card"
           aria-label="Translation conversation"
-          aria-live="polite"
         >
           <p className="conversation-language">Translating to {language}</p>
+          <p
+            className="visually-hidden"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            {translationAnnouncement}
+          </p>
 
           <div className="conversation-messages" ref={conversationScrollRef}>
             {messages.map((message, index) => (
@@ -248,6 +279,7 @@ function App() {
                 rows={3}
                 value={sourceText}
                 disabled={isLoading}
+                onKeyDown={handleComposerKeyDown}
                 onChange={(event) => {
                   setSourceText(event.target.value)
                   setErrorMessage('')
@@ -264,6 +296,11 @@ function App() {
               className="translate-button"
               type="submit"
               disabled={isLoading}
+              aria-label={
+                isLoading
+                  ? `Translating to ${language}`
+                  : `Translate to ${language}`
+              }
             >
               {isLoading ? 'Translating...' : 'Translate'}
             </button>
@@ -298,6 +335,7 @@ function App() {
               rows={3}
               value={sourceText}
               disabled={isLoading}
+              onKeyDown={handleComposerKeyDown}
               onChange={(event) => {
                 setSourceText(event.target.value)
                 setErrorMessage('')
@@ -337,6 +375,11 @@ function App() {
             className="translate-button"
             type="submit"
             disabled={isLoading}
+            aria-label={
+              isLoading
+                ? `Translating to ${language}`
+                : `Translate to ${language}`
+            }
           >
             {isLoading ? 'Translating...' : 'Translate'}
           </button>

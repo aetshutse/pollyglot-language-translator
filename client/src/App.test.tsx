@@ -25,10 +25,13 @@ describe('translator start screen', () => {
     render(<App />)
 
     await user.type(screen.getByRole('textbox'), 'How are you?')
-    await user.click(screen.getByRole('button', { name: 'Translate' }))
+    await user.click(screen.getByRole('button', { name: /^Translate to / }))
 
     expect(await screen.findByText('How are you?')).toBeInTheDocument()
     expect(screen.getByText('Hoe gaan dit?')).toBeInTheDocument()
+    expect(screen.getByText('Translation ready: Hoe gaan dit?')).toHaveClass(
+      'visually-hidden',
+    )
     expect(screen.getByRole('textbox', { name: 'Your next message' }))
       .toBeInTheDocument()
     expect(
@@ -53,7 +56,7 @@ describe('translator start screen', () => {
 
     await user.click(screen.getByRole('radio', { name: /Spanish/ }))
     await user.type(screen.getByRole('textbox'), 'Good morning')
-    await user.click(screen.getByRole('button', { name: 'Translate' }))
+    await user.click(screen.getByRole('button', { name: /^Translate to / }))
 
     expect(await screen.findByText('Buenos días')).toBeInTheDocument()
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
@@ -62,7 +65,7 @@ describe('translator start screen', () => {
       screen.getByRole('textbox', { name: 'Your next message' }),
       'How was your day?',
     )
-    await user.click(screen.getByRole('button', { name: 'Translate' }))
+    await user.click(screen.getByRole('button', { name: /^Translate to / }))
 
     expect(
       await screen.findByText('¿Qué tal estuvo tu día?'),
@@ -110,14 +113,14 @@ describe('translator start screen', () => {
     render(<App />)
 
     await user.type(screen.getByRole('textbox'), 'Hello')
-    await user.click(screen.getByRole('button', { name: 'Translate' }))
+    await user.click(screen.getByRole('button', { name: /^Translate to / }))
     expect(await screen.findByText('Hallo')).toBeInTheDocument()
 
     await user.type(
       screen.getByRole('textbox', { name: 'Your next message' }),
       'Are you ready?',
     )
-    await user.click(screen.getByRole('button', { name: 'Translate' }))
+    await user.click(screen.getByRole('button', { name: /^Translate to / }))
 
     expect(await screen.findByRole('status')).toHaveTextContent('Translating...')
     const conversationForm = screen.getByRole('form', {
@@ -156,10 +159,12 @@ describe('translator start screen', () => {
     render(<App />)
 
     await user.type(screen.getByRole('textbox'), 'Hello')
-    await user.click(screen.getByRole('button', { name: 'Translate' }))
+    await user.click(screen.getByRole('button', { name: /^Translate to / }))
 
     expect(await screen.findByRole('status')).toHaveTextContent('Translating...')
-    expect(screen.getByRole('button', { name: 'Translating...' })).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: /^Translating to / }),
+    ).toBeDisabled()
 
     resolvePendingResponse({
       ok: true,
@@ -188,7 +193,7 @@ describe('translator start screen', () => {
 
     await user.click(screen.getByRole('radio', { name: /Spanish/ }))
     await user.type(screen.getByRole('textbox'), 'Hello')
-    await user.click(screen.getByRole('button', { name: 'Translate' }))
+    await user.click(screen.getByRole('button', { name: /^Translate to / }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'The translation service could not complete the request.',
@@ -235,7 +240,7 @@ describe('translator start screen', () => {
 
     await user.click(screen.getByRole('radio', { name: /Spanish/ }))
     await user.type(screen.getByRole('textbox'), 'Hello')
-    await user.click(screen.getByRole('button', { name: 'Translate' }))
+    await user.click(screen.getByRole('button', { name: /^Translate to / }))
     expect(await screen.findByText('Hola')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'New conversation' }))
@@ -251,5 +256,46 @@ describe('translator start screen', () => {
       1,
       'Start a new conversation? The current conversation will be cleared.',
     )
+  })
+
+  it('sends on Enter and inserts a newline on Shift+Enter', async () => {
+    const user = userEvent.setup()
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ translatedText: 'Buenos días' }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ translatedText: '¿Cómo estás?' }),
+      })
+    vi.stubGlobal('fetch', fetchMock)
+    render(<App />)
+
+    const initialInput = screen.getByRole('textbox')
+    await user.type(initialInput, 'Good')
+    await user.keyboard('{Shift>}{Enter}{/Shift}')
+    await user.type(initialInput, 'morning')
+    expect(initialInput).toHaveValue('Good\nmorning')
+    await user.keyboard('{Enter}')
+
+    expect(await screen.findByText('Buenos días')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      '/api/translate',
+      expect.objectContaining({
+        body: expect.stringContaining('"sourceText":"Good\\nmorning"'),
+      }),
+    )
+
+    const followUpInput = screen.getByRole('textbox', {
+      name: 'Your next message',
+    })
+    await user.type(followUpInput, 'How are you?')
+    await user.keyboard('{Enter}')
+
+    expect(await screen.findByText('¿Cómo estás?')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })
