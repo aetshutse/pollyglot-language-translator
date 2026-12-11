@@ -5,14 +5,6 @@ Express, and Node.js. It supports Afrikaans, Spanish, and French through an
 OpenAI-compatible translation API. Translation quality can vary, so verify
 important translations with a fluent speaker.
 
-<p align="center">
-  <img
-    src="client/src/assets/pollyglot-demo.gif"
-    alt="PollyGlot translation app demo"
-    width="360"
-  />
-</p>
-
 For the architecture, request flow, dependency setup, tests, and GitHub Actions
 workflow, see the [Project Guide](docs/project-guide.md).
 
