@@ -2,7 +2,7 @@
 
 <p align="center">
   <img
-    src="client/src/assets/pollyglot-demo.gif"
+    src="client/src/assets/pollyglot-demo-cropped.gif"
     alt="PollyGlot translation app demo"
     width="100%"
   />
