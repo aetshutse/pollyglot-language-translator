@@ -1,11 +1,17 @@
 # PollyGlot Language Translator
 
+<p align="center">
+  <img
+    src="client/src/assets/pollyglot-demo.gif"
+    alt="PollyGlot translation app demo"
+    width="100%"
+  />
+</p>
+
 PollyGlot is an AI-powered text translator built with React, TypeScript, Vite,
 Express, and Node.js. It supports Afrikaans, Spanish, and French through an
 OpenAI-compatible translation API. Translation quality can vary, so verify
 important translations with a fluent speaker.
-
-![PollyGlot translation app demo](client/src/assets/pollyglot-demo.gif)
 
 For the architecture, request flow, dependency setup, tests, and GitHub Actions
 workflow, see the [Project Guide](docs/project-guide.md).
