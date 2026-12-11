@@ -137,7 +137,16 @@ function App() {
     await translateMessage(messageIndex, originalText)
   }
 
-  function handleStartOver() {
+  function handleNewConversation() {
+    if (
+      messages.length > 0 &&
+      !window.confirm(
+        'Start a new conversation? The current conversation will be cleared.',
+      )
+    ) {
+      return
+    }
+
     setSourceText('')
     setLanguage('Afrikaans')
     setErrorMessage('')
@@ -258,10 +267,10 @@ function App() {
           <button
             className="translate-button"
             type="button"
-            onClick={handleStartOver}
+            onClick={handleNewConversation}
             disabled={isLoading}
           >
-            Start Over
+            New conversation
           </button>
         </section>
       ) : (

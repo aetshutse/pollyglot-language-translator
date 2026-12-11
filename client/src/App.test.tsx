@@ -32,7 +32,7 @@ describe('translator start screen', () => {
     expect(screen.getByRole('textbox', { name: 'Your next message' }))
       .toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Start Over' }),
+      screen.getByRole('button', { name: 'New conversation' }),
     ).toBeInTheDocument()
   })
 
@@ -124,7 +124,9 @@ describe('translator start screen', () => {
       name: 'Continue translation in Afrikaans',
     })
     expect(conversationForm).toHaveAttribute('aria-busy', 'true')
-    expect(screen.getByRole('button', { name: 'Start Over' })).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: 'New conversation' }),
+    ).toBeDisabled()
 
     fireEvent.submit(conversationForm)
     expect(fetchMock).toHaveBeenCalledTimes(2)
@@ -212,6 +214,42 @@ describe('translator start screen', () => {
       expect.objectContaining({
         body: expect.stringContaining('"targetLanguage":"Spanish"'),
       }),
+    )
+  })
+
+  it('confirms before clearing a conversation and resets its language', async () => {
+    const user = userEvent.setup()
+    const confirmMock = vi
+      .fn()
+      .mockReturnValueOnce(false)
+      .mockReturnValueOnce(true)
+    vi.stubGlobal('confirm', confirmMock)
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ translatedText: 'Hola' }),
+      }),
+    )
+    render(<App />)
+
+    await user.click(screen.getByRole('radio', { name: /Spanish/ }))
+    await user.type(screen.getByRole('textbox'), 'Hello')
+    await user.click(screen.getByRole('button', { name: 'Translate' }))
+    expect(await screen.findByText('Hola')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'New conversation' }))
+    expect(screen.getByText('Hola')).toBeInTheDocument()
+    expect(confirmMock).toHaveBeenCalledTimes(1)
+
+    await user.click(screen.getByRole('button', { name: 'New conversation' }))
+    expect(screen.queryByText('Hola')).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Afrikaans/ })).toBeChecked()
+    expect(screen.getByRole('form', { name: 'Translate text' })).toBeInTheDocument()
+    expect(confirmMock).toHaveBeenCalledTimes(2)
+    expect(confirmMock).toHaveBeenNthCalledWith(
+      1,
+      'Start a new conversation? The current conversation will be cleared.',
     )
   })
 })
