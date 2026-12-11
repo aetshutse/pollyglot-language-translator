@@ -3,6 +3,11 @@ import './App.css'
 
 type Language = 'Afrikaans' | 'Spanish' | 'French'
 
+type TranslationMessage = {
+  originalText: string
+  translatedText: string
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
@@ -26,10 +31,7 @@ function App() {
   const [language, setLanguage] = useState<Language>('Afrikaans')
   const [errorMessage, setErrorMessage] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const [translationResult, setTranslationResult] = useState<{
-    originalText: string
-    translatedText: string
-  } | null>(null)
+  const [messages, setMessages] = useState<TranslationMessage[]>([])
 
   async function handleTranslate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -76,10 +78,14 @@ function App() {
         return
       }
 
-      setTranslationResult({
-        originalText: trimmedText,
-        translatedText: payload.translatedText.trim(),
-      })
+      const translatedText = payload.translatedText.trim()
+      setMessages((currentMessages) => [
+        ...currentMessages,
+        {
+          originalText: trimmedText,
+          translatedText,
+        },
+      ])
     } catch (error) {
       console.error('Translation request failed:', error)
       setErrorMessage(
@@ -94,7 +100,7 @@ function App() {
     setSourceText('')
     setLanguage('Afrikaans')
     setErrorMessage('')
-    setTranslationResult(null)
+    setMessages([])
   }
 
   return (
@@ -114,7 +120,7 @@ function App() {
         </div>
       </header>
 
-      {translationResult ? (
+      {messages.length > 0 ? (
         <section
           className="translator-card result-card"
           aria-label="Translation result"
@@ -124,14 +130,14 @@ function App() {
             <h2>
               Original text <span aria-hidden="true">👇</span>
             </h2>
-            <p className="result-value">{translationResult.originalText}</p>
+            <p className="result-value">{messages[0].originalText}</p>
           </div>
 
           <div className="result-section">
             <h2>
               Your translation <span aria-hidden="true">👇</span>
             </h2>
-            <p className="result-value">{translationResult.translatedText}</p>
+            <p className="result-value">{messages[0].translatedText}</p>
           </div>
 
           <button
