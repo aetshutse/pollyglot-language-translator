@@ -31,6 +31,8 @@ Run these commands from the repository root:
 - `npm run lint` runs ESLint on the client.
 - `npm test` runs the API tests with a local mock provider; it does not make
   live translation requests or require an API key.
+- `npm --prefix client test` runs the client UI tests with mocked API requests;
+  it does not make live translation requests or require an API key.
 
 ## Translation API
 

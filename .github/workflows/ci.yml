@@ -39,6 +39,9 @@ jobs:
       - name: Run API tests
         run: npm test
 
+      - name: Run client tests
+        run: npm --prefix client test
+
       - name: Lint client
         run: npm run lint
 
