@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import './App.css'
 
 type Language = 'Afrikaans' | 'Spanish' | 'French'
@@ -35,6 +35,12 @@ function App() {
   const [isLoading, setIsLoading] = useState(false)
   const [messages, setMessages] = useState<TranslationMessage[]>([])
   const requestInFlight = useRef(false)
+  const conversationScrollRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const conversation = conversationScrollRef.current
+    if (conversation) conversation.scrollTop = conversation.scrollHeight
+  }, [messages])
 
   function updateMessage(index: number, updatedMessage: TranslationMessage) {
     setMessages((currentMessages) =>
@@ -178,32 +184,31 @@ function App() {
         >
           <p className="conversation-language">Translating to {language}</p>
 
-          <div className="conversation-messages">
+          <div className="conversation-messages" ref={conversationScrollRef}>
             {messages.map((message, index) => (
               <div className="conversation-turn" key={index}>
-                <div className="result-section">
-                  <h2>
-                    Original text <span aria-hidden="true">👇</span>
-                  </h2>
+                <div className="conversation-message user-message">
+                  <h2>You</h2>
                   <p className="result-value">{message.originalText}</p>
                 </div>
 
                 {message.status === 'complete' && (
-                  <div className="result-section">
-                    <h2>
-                      Your translation <span aria-hidden="true">👇</span>
-                    </h2>
+                  <div className="conversation-message translator-message">
+                    <h2>Your translation</h2>
                     <p className="result-value">{message.translatedText}</p>
                   </div>
                 )}
                 {message.status === 'pending' && (
-                  <div className="pending-translation" role="status">
+                  <div
+                    className="conversation-message translator-message pending-translation"
+                    role="status"
+                  >
                     <h2>Your translation</h2>
                     <p className="result-value">Translating...</p>
                   </div>
                 )}
                 {message.status === 'failed' && (
-                  <div className="failed-translation">
+                  <div className="conversation-message translator-message failed-translation">
                     <h2>Your translation</h2>
                     <p className="form-error" role="alert">
                       {message.errorMessage}
