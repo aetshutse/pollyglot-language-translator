@@ -1,6 +1,6 @@
 # PollyGlot Language Translator
 
-<p>
+<p align="center">
   <img src="docs/assets/demo.gif" alt="PollyGlot translation demo" width="300" />
 </p>
 
