@@ -385,6 +385,8 @@ usually identifies a reproducible install, syntax, test, lint, or build error.
 │   ├── package.json            # Frontend dependencies and scripts
 │   └── package-lock.json       # Frontend dependency lockfile
 ├── docs/
+│   ├── assets/
+│   │   └── demo.gif            # README demo recording
 │   └── project-guide.md        # This guide
 ├── test/
 │   └── server.test.js          # API integration tests with mock provider
