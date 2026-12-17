@@ -338,19 +338,17 @@
 }
 
 @media (min-width: 768px) {
-  body {
-    padding: 32px 24px;
-  }
-
   .app-shell {
-    width: min(100%, 760px);
-    min-height: auto;
-    border-radius: 16px;
-    overflow: hidden;
+    width: 100%;
+    min-height: 100svh;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .brand-header {
     min-height: 200px;
+    background-size: contain;
+    background-repeat: no-repeat;
   }
 
   .brand-lockup {
@@ -371,7 +369,8 @@
   }
 
   .translator-card {
-    margin: 28px 32px;
+    width: min(calc(100% - 64px), 720px);
+    margin: 36px auto;
     padding: 28px 32px;
   }
 
