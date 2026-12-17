@@ -369,4 +369,20 @@
   .brand-lockup p {
     font-size: 14px;
   }
+
+  .translator-card {
+    margin: 28px 32px;
+    padding: 28px 32px;
+  }
+
+  .language-options {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px 28px;
+  }
+
+  .translation-input {
+    min-height: 110px;
+  }
 }
