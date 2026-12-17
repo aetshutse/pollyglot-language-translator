@@ -90,6 +90,8 @@ Run these commands from the repository root (all tests use mocks and do not requ
 - `npm run lint` — runs ESLint on `client/`.
 - `npm run build` — runs `tsc -b && vite build` to type-check and build `client/dist/`.
 
+GitHub Actions ([ci.yml](./.github/workflows/ci.yml)) runs all of these checks on pushes and pull requests targeting `main` using Node.js 22.
+
 ## Limitations & Future Improvements
 
 - **Ephemeral history:** Conversations live only in browser memory and are lost on page reload or when starting a new conversation.
