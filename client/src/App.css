@@ -385,4 +385,21 @@
   .translation-input {
     min-height: 110px;
   }
+
+  .conversation-messages {
+    max-height: min(50svh, 460px);
+  }
+
+  .conversation-message {
+    max-width: 72%;
+  }
+
+  .pending-translation,
+  .failed-translation {
+    width: min(72%, 440px);
+  }
+
+  .conversation-composer .translation-input {
+    min-height: 84px;
+  }
 }
