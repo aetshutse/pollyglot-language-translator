@@ -10,7 +10,7 @@ PollyGlot is a full-stack AI text translator built with React, TypeScript, Vite,
 
 ## Key Features
 
-- **Target language selection:** Choose Afrikaans (standard South African Afrikaans), Spanish, or French before starting a conversation; the selected language stays fixed for that thread.
+- **Target language selection:** Choose Afrikaans, Spanish, or French before starting a conversation; the selected language stays fixed for that thread.
 - **Conversation thread & retry handling:** Displays sent messages and translations in an in-memory thread, supports Enter to send (`Shift+Enter` for a newline), allows retrying failed translations in place without duplicating turns, and confirms before clearing a conversation.
 - **Server-side AI proxy:** Keeps `AI_KEY` on the Express server and calls any OpenAI-compatible chat-completions endpoint (`AI_URL`, `AI_MODEL`) via the OpenAI Node SDK.
 - **Request validation & rate limiting:** Rejects blank text and unsupported languages (`400`), caps JSON request bodies at `10 KB` (`413`), and limits clients to `10` requests per `15` minutes (`429`).
