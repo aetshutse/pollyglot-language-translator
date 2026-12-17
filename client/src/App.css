@@ -348,4 +348,25 @@
     border-radius: 16px;
     overflow: hidden;
   }
+
+  .brand-header {
+    min-height: 200px;
+  }
+
+  .brand-lockup {
+    gap: 14px;
+  }
+
+  .brand-mascot {
+    width: 96px;
+    height: 84px;
+  }
+
+  .brand-lockup h1 {
+    font-size: 42px;
+  }
+
+  .brand-lockup p {
+    font-size: 14px;
+  }
 }
